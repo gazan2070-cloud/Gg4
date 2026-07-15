@@ -1,0 +1,301 @@
+-- ============================================
+--  RYZEN TELEPORT CUBE v3.0 (SUPER EXPERT)
+--  ДЛЯ ВСЕГО СЕРВЕРА
+--  КУБ ВИДИМЫЙ, НА ВЫСОТЕ 300
+-- ============================================
+
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "RyzenTeleportCube"
+gui.Parent = player:WaitForChild("PlayerGui")
+gui.ResetOnSpawn = false
+
+-- ===== ПЕРЕМЕННЫЕ =====
+local cube = nil
+local isBuilding = false
+local isReady = false
+local buildTime = 30
+
+-- ===== ГЛАВНОЕ МЕНЮ (УЛУЧШЕННОЕ) =====
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 550, 0, 450)
+mainFrame.Position = UDim2.new(0.5, -275, 0.5, -225)
+mainFrame.BackgroundColor3 = Color3.fromRGB(5, 5, 25)
+mainFrame.BackgroundTransparency = 0.05
+mainFrame.BorderSizePixel = 3
+mainFrame.BorderColor3 = Color3.fromRGB(0, 255, 200)
+mainFrame.Parent = gui
+
+-- НЕОНОВАЯ РАМКА
+local glowFrame = Instance.new("Frame")
+glowFrame.Size = UDim2.new(1, 10, 1, 10)
+glowFrame.Position = UDim2.new(0, -5, 0, -5)
+glowFrame.BackgroundColor3 = Color3.fromRGB(0, 255, 200)
+glowFrame.BackgroundTransparency = 0.6
+glowFrame.BorderSizePixel = 3
+glowFrame.BorderColor3 = Color3.fromRGB(0, 255, 200)
+glowFrame.Parent = mainFrame
+
+-- ЗАГОЛОВОК
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 55)
+title.BackgroundTransparency = 1
+title.Text = "🌀 TELEPORT CUBE v3.0"
+title.TextColor3 = Color3.fromRGB(0, 255, 200)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.Parent = mainFrame
+
+-- КНОПКА "ПОСТРОИТЬ КУБ"
+local buildBtn = Instance.new("TextButton")
+buildBtn.Size = UDim2.new(0.85, 0, 0, 55)
+buildBtn.Position = UDim2.new(0.075, 0, 0.18, 0)
+buildBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+buildBtn.BackgroundTransparency = 0.15
+buildBtn.BorderSizePixel = 3
+buildBtn.BorderColor3 = Color3.fromRGB(0, 255, 255)
+buildBtn.Text = "🔨 ПОСТРОИТЬ КУБ (30 СЕК)"
+buildBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+buildBtn.TextScaled = true
+buildBtn.Font = Enum.Font.GothamBold
+buildBtn.Parent = mainFrame
+
+-- ПРОГРЕСС-БАР
+local progressBar = Instance.new("Frame")
+progressBar.Size = UDim2.new(0.85, 0, 0, 35)
+progressBar.Position = UDim2.new(0.075, 0, 0.38, 0)
+progressBar.BackgroundColor3 = Color3.fromRGB(20, 20, 40)
+progressBar.BorderSizePixel = 2
+progressBar.BorderColor3 = Color3.fromRGB(0, 255, 200)
+progressBar.Parent = mainFrame
+
+local progressFill = Instance.new("Frame")
+progressFill.Size = UDim2.new(0, 0, 1, 0)
+progressFill.BackgroundColor3 = Color3.fromRGB(0, 255, 200)
+progressFill.BorderSizePixel = 0
+progressFill.Parent = progressBar
+
+local progressText = Instance.new("TextLabel")
+progressText.Size = UDim2.new(1, 0, 1, 0)
+progressText.BackgroundTransparency = 1
+progressText.Text = "0%"
+progressText.TextColor3 = Color3.fromRGB(255, 255, 255)
+progressText.TextScaled = true
+progressText.Font = Enum.Font.Gotham
+progressText.Parent = progressBar
+
+-- СТАТУС
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, 0, 0, 35)
+status.Position = UDim2.new(0, 0, 0.52, 0)
+status.BackgroundTransparency = 1
+status.Text = "⚡ Ожидание"
+status.TextColor3 = Color3.fromRGB(100, 255, 100)
+status.TextScaled = true
+status.Font = Enum.Font.Gotham
+status.Parent = mainFrame
+
+-- КНОПКА "ТЭПНУТЬ ВСЕХ В КУБ"
+local teleportBtn = Instance.new("TextButton")
+teleportBtn.Size = UDim2.new(0.85, 0, 0, 55)
+teleportBtn.Position = UDim2.new(0.075, 0, 0.7, 0)
+teleportBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 150)
+teleportBtn.BackgroundTransparency = 0.15
+teleportBtn.BorderSizePixel = 3
+teleportBtn.BorderColor3 = Color3.fromRGB(255, 0, 255)
+teleportBtn.Text = "🌀 ТЭПНУТЬ ВСЕХ В КУБ"
+teleportBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+teleportBtn.TextScaled = true
+teleportBtn.Font = Enum.Font.GothamBold
+teleportBtn.Visible = false
+teleportBtn.Parent = mainFrame
+
+-- КНОПКА ЗАКРЫТИЯ
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 40, 0, 40)
+closeBtn.Position = UDim2.new(1, -45, 0, 2)
+closeBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+closeBtn.BackgroundTransparency = 0.2
+closeBtn.BorderSizePixel = 2
+closeBtn.BorderColor3 = Color3.fromRGB(255, 0, 0)
+closeBtn.Text = "✕"
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.TextScaled = true
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.Parent = mainFrame
+
+local showBtn = Instance.new("TextButton")
+showBtn.Size = UDim2.new(0, 70, 0, 50)
+showBtn.Position = UDim2.new(1, -80, 0, 10)
+showBtn.BackgroundColor3 = Color3.fromRGB(0, 255, 200)
+showBtn.BackgroundTransparency = 0.2
+showBtn.BorderSizePixel = 3
+showBtn.BorderColor3 = Color3.fromRGB(0, 255, 200)
+showBtn.Text = "🌀"
+showBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+showBtn.TextScaled = true
+showBtn.Font = Enum.Font.GothamBold
+showBtn.Visible = false
+showBtn.Parent = gui
+
+closeBtn.MouseButton1Click:Connect(function()
+    mainFrame.Visible = false
+    showBtn.Visible = true
+end)
+
+showBtn.MouseButton1Click:Connect(function()
+    mainFrame.Visible = true
+    showBtn.Visible = false
+end)
+
+-- ===== ПОСТРОЙКА КУБА (НА ВЫСОТЕ 300) =====
+local function buildCube()
+    if isBuilding then
+        status.Text = "⏳ Куб уже строится..."
+        return
+    end
+    
+    if isReady then
+        status.Text = "✅ Куб уже построен!"
+        return
+    end
+    
+    isBuilding = true
+    buildBtn.Visible = false
+    status.Text = "🔨 Строительство куба... 0%"
+    status.TextColor3 = Color3.fromRGB(255, 255, 0)
+    
+    -- Удаляем старый куб
+    if cube then cube:Destroy() end
+    
+    -- СОЗДАЁМ КУБ НА ВИДИМОЙ ВЫСОТЕ (300)
+    cube = Instance.new("Part")
+    cube.Size = Vector3.new(400, 400, 400)
+    cube.Position = Vector3.new(0, 300, 0) -- ВИДИМАЯ ВЫСОТА
+    cube.Anchored = true
+    cube.CanCollide = true
+    cube.Transparency = 1
+    cube.BrickColor = BrickColor.new("Bright red")
+    cube.Name = "TeleportCube"
+    cube.Parent = workspace
+    
+    -- Строительство с прогрессом
+    local startTime = tick()
+    local elapsed = 0
+    
+    while elapsed < buildTime do
+        elapsed = tick() - startTime
+        local progress = math.min(elapsed / buildTime, 1)
+        
+        progressFill.Size = UDim2.new(progress, 0, 1, 0)
+        progressText.Text = math.floor(progress * 100) .. "%"
+        status.Text = "🔨 Строительство куба... " .. math.floor(progress * 100) .. "%"
+        
+        cube.Transparency = 1 - progress * 0.9
+        cube.Size = Vector3.new(400 * progress, 400 * progress, 400 * progress)
+        
+        task.wait(0.1)
+    end
+    
+    -- Куб построен
+    cube.Transparency = 0.3
+    cube.Size = Vector3.new(400, 400, 400)
+    isBuilding = false
+    isReady = true
+    
+    status.Text = "✅ Куб построен! Используй 'ТЭПНУТЬ ВСЕХ В КУБ'"
+    status.TextColor3 = Color3.fromRGB(0, 255, 0)
+    progressText.Text = "ГОТОВО!"
+    
+    teleportBtn.Visible = true
+    
+    print("✅ Куб построен на высоте 300!")
+end
+
+-- ===== ТЕЛЕПОРТАЦИЯ ВСЕХ ИГРОКОВ =====
+local function teleportAllToCube()
+    if not isReady or not cube then
+        status.Text = "❌ Куб ещё не построен!"
+        status.TextColor3 = Color3.fromRGB(255, 0, 0)
+        return
+    end
+    
+    status.Text = "🌀 Телепортация всех игроков..."
+    status.TextColor3 = Color3.fromRGB(255, 200, 0)
+    
+    local count = 0
+    for _, target in pairs(game.Players:GetPlayers()) do
+        if target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+            local root = target.Character.HumanoidRootPart
+            pcall(function()
+                root.CFrame = CFrame.new(cube.Position + Vector3.new(
+                    math.random(-50, 50),
+                    math.random(-50, 50),
+                    math.random(-50, 50)
+                ))
+                count = count + 1
+            end)
+        end
+    end
+    
+    status.Text = "✅ " .. count .. " игроков телепортировано в куб!"
+    status.TextColor3 = Color3.fromRGB(0, 255, 0)
+    
+    -- ВСПЫШКА ДЛЯ ВСЕХ
+    for i = 1, 30 do
+        local flash = Instance.new("Part")
+        flash.Size = Vector3.new(5, 5, 5)
+        flash.Position = cube.Position + Vector3.new(
+            math.random(-150, 150),
+            math.random(-150, 150),
+            math.random(-150, 150)
+        )
+        flash.Anchored = true
+        flash.CanCollide = false
+        flash.Transparency = 0.3
+        flash.BrickColor = BrickColor.new("Bright cyan")
+        flash.Parent = workspace
+        game:GetService("Debris"):AddItem(flash, 2)
+    end
+    
+    print("🌀 " .. count .. " игроков телепортировано в куб!")
+end
+
+-- ===== НАЗНАЧЕНИЕ КНОПОК =====
+buildBtn.MouseButton1Click:Connect(buildCube)
+teleportBtn.MouseButton1Click:Connect(teleportAllToCube)
+
+-- ПЕРЕТАСКИВАНИЕ МЕНЮ
+local dragMain = false
+mainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragMain = true
+    end
+end)
+mainFrame.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragMain = false
+    end
+end)
+mainFrame.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement and dragMain then
+        mainFrame.Position = UDim2.new(
+            mainFrame.Position.X.Scale,
+            mainFrame.Position.X.Offset + input.Delta.X,
+            mainFrame.Position.Y.Scale,
+            mainFrame.Position.Y.Offset + input.Delta.Y
+        )
+    end
+end)
+
+-- АНИМАЦИЯ НЕОНА
+game:GetService("RunService").Heartbeat:Connect(function()
+    local time = tick() % 2
+    local alpha = math.abs(math.sin(time * math.pi))
+    glowFrame.BackgroundTransparency = 0.4 + alpha * 0.5
+    glowFrame.BorderColor3 = Color3.fromRGB(0, 255 * alpha, 200 * (1 - alpha))
+end)
+
+print("🌀 Ryzen Teleport Cube v3.0 загружен!")
+print("🔨 Нажми 'ПОСТРОИТЬ КУБ' — жди 30 секунд.")
+print("🌀 После постройки телепортируй ВСЕХ в куб!")
